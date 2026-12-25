@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わたしの物価上昇率</title>
+<meta name="description" content="1か月の支出を入れると、自分の家計にとっての物価上昇率を計算し、全国平均と比べられる無料のツールです。計算はブラウザの中だけで行います。">
+<meta property="og:title" content="わたしの物価上昇率">
+<meta property="og:description" content="1か月の支出を入れると、自分の家計の物価上昇率を全国平均と比べられます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ennoko.github.io/watashi-cpi/">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef1);--sub:light-dark(#555a61,#a5abb3);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--accink:light-dark(#c43c00,#ff7a3d);--nat:light-dark(#111214,#eceef1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:.01em}
+h2{font-size:22px;line-height:1.3;margin:0 0 12px}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{color:var(--sub);font-size:17px}
+.num{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.res{position:sticky;top:16px}}
+.panel{background:var(--card);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rows{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row label{font-weight:700}
+.row small{display:block;font-weight:400;color:var(--sub);font-size:13px;line-height:1.4}
+.amt{display:flex;align-items:center;gap:6px}
+.amt input{width:100%;font:inherit;font-size:17px;text-align:right;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.amt input[aria-invalid=true]{border-color:var(--acc)}
+.err{color:var(--accink);font-size:13px;grid-column:1/-1;margin:0}
+.total{display:flex;justify-content:space-between;font-weight:700;padding:12px 0 4px}
+.note{color:var(--sub);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.main{background:#c43c00;border-color:#c43c00;color:#fff;font-weight:700}
+.big{display:flex;align-items:baseline;gap:6px;margin:4px 0 2px}
+.big b{font-size:clamp(56px,9vw,88px);line-height:1;font-weight:800;color:var(--accink)}
+.big span{font-size:28px;font-weight:700;color:var(--accink)}
+.verdict{font-size:20px;font-weight:700;margin:6px 0 4px}
+.scale{position:relative;height:96px;margin:18px 4px 8px}
+.scale .bar{position:absolute;left:0;right:0;top:46px;height:4px;background:var(--line);border-radius:2px}
+.scale .tick{position:absolute;top:42px;width:1px;height:12px;background:var(--sub)}
+.scale .tl{position:absolute;top:58px;transform:translateX(-50%);font-size:13px;color:var(--sub)}
+.mk{position:absolute;transform:translateX(-50%);text-align:center;font-size:13px;line-height:1.2;white-space:nowrap}
+.mk.me{top:0}.mk.me b{color:var(--accink)}
+.mk.nat{top:76px}
+.ln{position:absolute;width:3px;margin-left:-1.5px;border-radius:2px;height:22px}
+.ln.me{top:20px;background:var(--acc)}.ln.nat{top:50px;background:var(--nat)}
+.top{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.top li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center}
+.top .rk{font-weight:800;font-size:20px;color:var(--accink)}
+.top .w{height:8px;background:var(--acc);border-radius:4px;margin-top:4px}
+.card-img{width:100%;height:auto;border-radius:10px;display:block;margin-top:8px;border:1px solid var(--line)}
+.empty{color:var(--sub);padding:24px 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+@media(max-width:600px){#detail{font-size:13px}#detail th,#detail td{padding:6px 3px}}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+pre{background:var(--bg);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+.foot{border-top:1px solid var(--line)}
+.foot a{color:var(--ink)}
+.jump{margin:4px 0 0}.jump a{font-weight:700;color:var(--accink)}@media(min-width:900px){.jump{display:none}}
+.status{font-size:14px;color:var(--sub);min-height:1.5em;margin:6px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>わたしの物価上昇率</h1>
+  <p class="lead">1か月の支出を10の費目に分けて入れると、あなたの家計にとっての物価上昇率を計算し、全国平均と比べます。<span id="asof"></span></p>
+ </div>
+</header>
+
+<main class="band" style="padding-top:0">
+ <div class="wrap grid">
+  <section class="panel" aria-labelledby="in-h">
+   <h2 id="in-h">1か月の支出</h2>
+   <fieldset>
+    <legend>ひな形から始める</legend>
+    <div class="chips" id="tpl"></div>
+    <p class="note" id="tpl-note" style="margin-top:8px"></p>
+   </fieldset>
+   <p class="note">だいたいで大丈夫です。税金・社会保険料・住宅ローンの返済・貯金・仕送り・交際費(お祝いや贈り物)・使いみちの決まっていないこづかいは入れません。持ち家の人は、住居に修理代などだけを入れます。</p>
+   <ul class="rows" id="rows"></ul>
+   <div class="total"><span>合計</span><span class="num" id="total"></span></div>
+   <p class="jump"><a href="#out-h" id="jump" hidden></a></p>
+   <div class="btns">
+    <button type="button" class="btn" id="clear">すべて0にする</button>
+   </div>
+   <p class="note" style="margin-top:12px">入力した金額はこの端末のブラウザの中だけで計算し、どこにも送りません。次に開いたとき用に、この端末のブラウザにだけ残します(「すべて0にする」で消えます)。</p>
+  </section>
+
+  <section class="panel res" aria-labelledby="out-h">
+   <h2 id="out-h">結果 <span class="note" id="out-month" style="font-weight:400"></span></h2>
+   <p class="sr" id="live" aria-live="polite"></p>
+   <div id="result"></div>
+  </section>
+ </div>
+</main>
+
+<section class="band" id="offers" aria-labelledby="offers-h" hidden>
+ <div class="wrap panel"><h2 id="offers-h">広告:節約に役立つサービス</h2><ul id="offers-list"></ul></div>
+</section>
+
+<section class="band foot" aria-labelledby="how-h">
+ <div class="wrap">
+  <h2 id="how-h">計算のしかた・出典・注意</h2>
+  <details>
+   <summary>費目ごとの値上がり率と、あなたへの影響</summary>
+   <div class="scroll"><table id="detail"><thead><tr><th>費目</th><th>値上がり</th><th>割合</th><th>押し上げ幅</th></tr></thead><tbody></tbody></table></div>
+   <p class="note">値上がりは前年同月比、割合はあなたの支出に占める割合です。押し上げ幅の単位はポイントで、マイナスは押し下げを表します。押し上げ幅の合計が、あなたの物価上昇率(%)です。端数の関係で、合計が一致しないことがあります。</p>
+  </details>
+  <details>
+   <summary>計算のしかた</summary>
+   <p>国が発表する費目ごとの値上がり率(前年同月比)を、あなたの支出の割合で重みづけして合計します。全国平均は全国の割合で、あなたの率はあなたの割合で重みづけする、という違いだけです。</p>
+<pre>わたしの割合 s(i) = 費目iの支出 ÷ 支出の合計
+補正した割合 s'(i) = s(i) × 前年同月の指数(i) ÷ Σ( s(j) × 前年同月の指数(j) )
+わたしの物価上昇率 = Σ s'(i) × 費目iの前年同月比
+押し上げ幅(i) = s'(i) × 費目iの前年同月比</pre>
+   <p>前年同月の指数の水準で割合を補正するのは、総務省が寄与度を計算するときと同じ考え方です。この方法で全国平均の割合を入れると、公表された全国の上昇率を0.1ポイント以内で再現できることを確かめています。</p>
+   <p>入れた金額の割合は、基準となる時点の支出の割合とみなして計算します。今の値段で入れた場合との違いは、平均的な家計では0.1ポイント未満です。教育など値動きが大きく違う費目の支出が多い場合は、もう少しずれることがあります。</p>
+   <p>住居は「持家の帰属家賃を除く住居」の値上がり率を使います。この率は家賃と修理代をまとめたもので、家賃だけなら<span id="rent-yoy"></span>です。比べる全国平均も「持家の帰属家賃を除く総合」です(参考:総合は<span id="all-yoy"></span>)。</p>
+   <p>10費目にまとめて計算するため、世帯によっては0.3ポイントほどずれることがあります。そのため、全国平均との差が0.3ポイント未満のときは「ほぼ同じ」と表示します。</p>
+   <p>賃貸の人と、住居に修理代だけを入れる持ち家の人では、実際の値上がりが違います。このツールは両方をまとめた率を使うため、支出の3〜4割が家賃の世帯では、1ポイント近くずれることがあります。</p>
+  </details>
+  <details open>
+   <summary>出典</summary>
+   <ul>
+    <li>総務省統計局「<a href="https://www.stat.go.jp/data/cpi/">消費者物価指数</a>」2025年基準、<span id="src-cpi"></span>(<a href="https://www.e-stat.go.jp/stat-search/files?page=1&amp;layout=datalist&amp;lid=000001497209">e-Stat 掲載の統計表</a>)</li>
+    <li>総務省統計局「<a href="https://www.stat.go.jp/data/kakei/">家計調査</a>」2025年平均 家計収支編 第3-2表(二人以上の世帯、世帯主の年齢階級別)、単身世帯 第2表(男女、年齢階級別)(ひな形の金額。<a href="https://www.e-stat.go.jp/stat-search/files?page=1&amp;toukei=00200561">e-Stat</a>)</li>
+   </ul>
+   <p class="note">このツールは上記の統計を加工して作成したもので、総務省が作成したものではありません。</p>
+  </details>
+  <details open>
+   <summary>注意</summary>
+   <p>結果は公表された統計から計算した目安です。家計や投資についての助言ではありません。</p>
+   <p>入力した金額はあなたのブラウザの中だけで計算し、サーバーなど外部には送りません。結果カードにも金額は載りません。</p>
+   <p>このページはGitHub Pagesで公開しています。ページを開くと、GitHubがIPアドレスなどの接続の記録を残すことがあります。入力した金額は含まれません。</p>
+  </details>
+ </div>
+</section>
+
+<script id="data" type="application/json">{"month": "2026年11月", "prevYearMonth": "2025年11月", "published": "2026年12月18日", "baseYear": "2025年基準", "national": {"exImputedRent": {"name": "持家の帰属家賃を除く総合", "yoy": 2.9}, "all": {"name": "総合", "yoy": 2.5}}, "categories": [{"id": "food", "name": "食料", "code": "0002", "weight": 2754, "index": 103.9, "indexPrevYear": 101.9, "yoy": 1.9}, {"id": "housing", "name": "住居", "code": "0164", "weight": 548, "index": 104.0, "indexPrevYear": 100.9, "yoy": 3.1}, {"id": "utilities", "name": "光熱・水道", "code": "0054", "weight": 698, "index": 109.9, "indexPrevYear": 101.0, "yoy": 8.9}, {"id": "furniture", "name": "家具・家事用品", "code": "0060", "weight": 372, "index": 107.2, "indexPrevYear": 100.9, "yoy": 6.3}, {"id": "clothing", "name": "被服及び履物", "code": "0082", "weight": 299, "index": 102.8, "indexPrevYear": 101.7, "yoy": 1.0}, {"id": "medical", "name": "保健医療", "code": "0107", "weight": 466, "index": 103.6, "indexPrevYear": 100.7, "yoy": 2.8}, {"id": "transport", "name": "交通・通信", "code": "0111", "weight": 1444, "index": 104.1, "indexPrevYear": 101.2, "yoy": 2.8}, {"id": "education", "name": "教育", "code": "0118", "weight": 311, "index": 95.5, "indexPrevYear": 99.2, "yoy": -3.8}, {"id": "culture", "name": "教養娯楽", "code": "0122", "weight": 906, "index": 104.9, "indexPrevYear": 100.9, "yoy": 4.0}, {"id": "misc", "name": "諸雑費", "code": "0145", "weight": 570, "index": 101.6, "indexPrevYear": 100.1, "yoy": 1.4}], "rentYoy": 0.8, "templates": [{"id": "avg", "label": "全国平均の家計(二人以上の世帯)", "source": "家計調査 2025年平均 平均", "values": {"food": 89800, "housing": 18700, "utilities": 24500, "furniture": 12900, "clothing": 9700, "medical": 15800, "transport": 45600, "education": 11900, "culture": 30800, "misc": 26400}}, {"id": "solo_young", "label": "一人暮らし・34歳以下", "source": "家計調査 2025年平均 単身世帯34歳以下", "values": {"food": 42000, "housing": 35100, "utilities": 8300, "furniture": 5900, "clothing": 6000, "medical": 6700, "transport": 20600, "education": 200, "culture": 24200, "misc": 14500}}, {"id": "family", "label": "子育て世代・世帯主35〜44歳(二人以上の世帯)", "source": "家計調査 2025年平均 (再掲)35～44歳", "values": {"food": 95200, "housing": 18900, "utilities": 22500, "furniture": 14400, "clothing": 13100, "medical": 14100, "transport": 49100, "education": 16600, "culture": 37300, "misc": 28000}}, {"id": "senior", "label": "高齢の世帯(世帯主65歳以上の二人以上の世帯)", "source": "家計調査 2025年平均 (再掲)65歳～", "values": {"food": 84800, "housing": 16800, "utilities": 25100, "furniture": 11600, "clothing": 6400, "medical": 17600, "transport": 34300, "education": 700, "culture": 26900, "misc": 23700}}, {"id": "solo_senior", "label": "一人暮らし・65歳以上", "source": "家計調査 2025年平均 単身世帯65歳以上", "values": {"food": 43900, "housing": 12300, "utilities": 15500, "furniture": 6100, "clothing": 3300, "medical": 9700, "transport": 15700, "education": 0, "culture": 16600, "misc": 14500}}], "offers": []}</script>
+<script>/* わたしの物価上昇率:計算の本体(ブラウザ内だけで動く。通信はしない)
+ *
+ * 方法(総務省の寄与度と同じ考え方):
+ *   s_i  = 費目 i の支出 ÷ 支出の合計            (わたしの支出の割合)
+ *   s'_i = s_i × 前年同月の指数_i ÷ Σ_j (s_j × 前年同月の指数_j)  (前年同月の指数の水準で補正)
+ *   わたしの物価上昇率 = Σ_i s'_i × 前年同月比_i
+ *   費目 i の寄与(押し上げ幅) = s'_i × 前年同月比_i
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.MyCpiCalc = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var MAX_YEN = 100000000; // 1費目あたりの上限(1億円)
+
+  /** 入力文字列を円の数値に。空欄は0。読めない・負・大きすぎは null */
+  function parseYen(text) {
+    if (text === null || text === undefined) return 0;
+    var s = String(text)
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); })
+      .replace(/[,，、\s円]/g, "")
+      .replace(/．/g, ".");
+    if (s === "") return 0;
+    if (!/^\d+(\.\d+)?$/.test(s)) return null;
+    var v = Number(s);
+    if (!isFinite(v) || v < 0 || v > MAX_YEN) return null;
+    return Math.round(v); // 円未満は四捨五入
+  }
+
+  /**
+   * @param {Object} spending  { 費目id: 円 }
+   * @param {Array}  categories data.categories
+   * @returns {null | {rate, contributions:[{id,name,yoy,share,contribution}], total}}
+   *   支出の合計が0なら null(結果を出さない)
+   */
+  function compute(spending, categories) {
+    var total = 0;
+    categories.forEach(function (c) {
+      var v = Number(spending[c.id] || 0);
+      if (!isFinite(v) || v < 0) throw new Error("invalid amount: " + c.id);
+      total += v;
+    });
+    if (!(total > 0)) return null;
+
+    var denom = 0;
+    categories.forEach(function (c) {
+      denom += (Number(spending[c.id] || 0) / total) * c.indexPrevYear;
+    });
+
+    var rate = 0;
+    var contributions = categories.map(function (c) {
+      var share = Number(spending[c.id] || 0) / total;
+      var adj = (share * c.indexPrevYear) / denom;
+      var contribution = adj * c.yoy;
+      rate += contribution;
+      return { id: c.id, name: c.name, yoy: c.yoy, share: share, contribution: contribution };
+    });
+    return { rate: rate, contributions: contributions, total: total };
+  }
+
+  /** 小数第1位に四捨五入(表示用。-0 は 0 に) */
+  function round1(x) {
+    var r = Math.round(x * 10 + (x >= 0 ? 1e-9 : -1e-9)) / 10;
+    return r === 0 ? 0 : r;
+  }
+
+  /** 押し上げた費目の上位n(寄与が0.005ポイント以上のものだけ) */
+  function topContributors(result, n) {
+    return result.contributions
+      .filter(function (c) { return c.contribution >= 0.005; }) // 0.00ポイントと表示されるものは出さない
+      .sort(function (a, b) { return b.contribution - a.contribution; })
+      .slice(0, n);
+  }
+
+  /** 全国との比較。表示する自分の率(小数1位)と全国の公表値の差で判定 */
+  function compare(rate, nationalYoy) {
+    var mine = round1(rate);
+    var diff = round1(mine - nationalYoy);
+    var level = Math.abs(diff) < 0.3 ? "same" : diff > 0 ? "higher" : "lower";
+    return { mine: mine, diff: diff, level: level };
+  }
+
+  return { parseYen: parseYen, compute: compute, round1: round1, topContributors: topContributors, compare: compare, MAX_YEN: MAX_YEN };
+});
+</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const C = window.MyCpiCalc;
+const NAT = D.national.exImputedRent;
+const KEY = "watashi-cpi-v1";
+const HINTS = {
+ food: "食材、外食、飲み物、お酒",
+ housing: "家賃、地代、家の修理(住宅ローンは除く)",
+ utilities: "電気、ガス、灯油、水道",
+ furniture: "家電、家具、日用品、家事代行",
+ clothing: "服、靴、クリーニング",
+ medical: "薬、病院、メガネ",
+ transport: "電車、バス、車、自動車保険、ガソリン、スマホ・ネット代",
+ education: "授業料、塾",
+ culture: "旅行、趣味、習い事、本、パソコン",
+ misc: "理容・美容、化粧品、たばこ、身の回り品、保育料、介護サービス、掛け捨ての保険料(自動車保険は除く)"
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen = (v) => Math.round(v).toLocaleString("ja-JP") + "円";
+const pct = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
+const f1 = (v) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+const f1v = (v) => (v < 0 ? "−" : "") + Math.abs(v);
+const pt = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(1) + "ポイント";
+const pt2 = (v) => (Math.abs(v) < 0.005 ? "" : v > 0 ? "+" : "−") + Math.abs(v).toFixed(2) + "ポイント";
+
+let current = null; // 選んだひな形id(手で直したら null)
+let cardUrl = null;
+
+// 紹介(広告)の枠。data.json の offers が空の間は表示しない
+const OFFERS = (D.offers || []).filter((o) => /^https:\/\//.test(o.url));
+if (OFFERS.length) {
+ $("offers-list").innerHTML = OFFERS.map((o) => `<li><a href="${esc(o.url)}" rel="sponsored noopener" target="_blank">${esc(o.name)}</a> ${esc(o.text || "")}</li>`).join("");
+ $("offers").hidden = false;
+}
+
+$("asof").textContent = `データは${D.month}分(${D.published}公表)。`;
+$("out-month").textContent = `${D.month}分`;
+$("rent-yoy").textContent = pct(D.rentYoy);
+$("all-yoy").textContent = pct(D.national.all.yoy);
+$("src-cpi").textContent = `${D.month}分(${D.published}公表)`;
+
+$("tpl").innerHTML = D.templates.map((t) => `<button type="button" data-t="${esc(t.id)}" aria-pressed="false">${esc(t.label.replace(/\(.*\)/, ""))}</button>`).join("");
+$("rows").innerHTML = D.categories.map((c) => `
+ <li class="row">
+  <label for="in-${esc(c.id)}">${esc(c.name)}<small>${esc(HINTS[c.id] || "")}</small></label>
+  <span class="amt"><input id="in-${esc(c.id)}" inputmode="numeric" autocomplete="off" aria-describedby="er-${esc(c.id)}"><span aria-hidden="true">円</span></span>
+  <p class="err" id="er-${esc(c.id)}" hidden></p>
+ </li>`).join("");
+
+function setTemplate(id) {
+ const t = D.templates.find((x) => x.id === id);
+ if (!t) return;
+ D.categories.forEach((c) => { $("in-" + c.id).value = (t.values[c.id] || 0).toLocaleString("ja-JP"); });
+ current = id;
+ update();
+}
+function markTemplate() {
+ document.querySelectorAll("#tpl button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === current)));
+ const t = D.templates.find((x) => x.id === current);
+ $("tpl-note").textContent = t ? `「${t.label}」の平均的な支出(${t.source.replace(/ [^ ]+$/, "")})を入れています。あなたの金額に直してください。` : "ひな形を選ぶと、その世帯の平均的な支出が入ります。";
+}
+
+function read() {
+ const spending = {}; let ok = true;
+ D.categories.forEach((c) => {
+  const el = $("in-" + c.id), er = $("er-" + c.id);
+  const v = C.parseYen(el.value);
+  if (v === null) {
+   ok = false; el.setAttribute("aria-invalid", "true"); er.hidden = false;
+   er.textContent = "0以上の数字で入れてください(上限1億円)";
+  } else { el.removeAttribute("aria-invalid"); er.hidden = true; spending[c.id] = v; }
+ });
+ return ok ? spending : null;
+}
+
+function save(spending) {
+ try { localStorage.setItem(KEY, JSON.stringify({ t: current, v: spending })); } catch (e) {}
+}
+
+function edge(p) {
+ if (p < 12) return `left:${p}%;transform:translateX(-${p < 2 ? 0 : 8}px);text-align:left`;
+ if (p > 88) return `right:${100 - p}%;transform:translateX(${p > 98 ? 0 : 8}px);text-align:right`;
+ return `left:${p}%`;
+}
+function scaleHtml(mine) {
+ const lo = -4, hi = 10, pos = (v) => ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 100;
+ const ticks = []; for (let v = lo; v <= hi; v += 2) ticks.push(v);
+ const mineLabel = mine > hi ? `${f1(mine)}% →` : mine < lo ? `← ${f1(mine)}%` : `${f1(mine)}%`;
+ return `<div class="scale" role="img" aria-label="目盛り:あなた ${f1(mine)}%、全国平均 ${f1(NAT.yoy)}%">
+  <div class="bar"></div>
+  ${ticks.map((v) => `<span class="tick" style="left:${pos(v)}%"></span><span class="tl num" style="left:${pos(v)}%">${f1v(v)}%</span>`).join("")}
+  <span class="ln me" style="left:${pos(mine)}%"></span><span class="ln nat" style="left:${pos(NAT.yoy)}%"></span>
+  <span class="mk me" style="${edge(pos(mine))}"><b>あなた ${mineLabel}</b></span>
+  <span class="mk nat" style="${edge(pos(NAT.yoy))}">全国 ${f1(NAT.yoy)}%</span>
+ </div>`;
+}
+
+function noTopText(res) {
+ return res.contributions.some((c) => c.contribution > 0) ? "目立って押し上げた費目はありません(値上がりした費目の支出が少ないため)。" : "押し上げた費目はありません(入れた費目はすべて値下がりか横ばいです)。";
+}
+function verdictText(cmp) {
+ if (cmp.level === "same") return cmp.diff === 0 ? "全国平均と同じ" : `全国平均とほぼ同じ(差${pt(cmp.diff)})`;
+ return `全国平均より${Math.abs(cmp.diff).toFixed(1)}ポイント${cmp.level === "higher" ? "高い" : "低い"}`;
+}
+
+function update() {
+ markTemplate();
+ const spending = read();
+ const tb = document.querySelector("#detail tbody");
+ if (!spending) {
+  $("result").innerHTML = `<p class="empty">入力に読めない値があります。下に説明が出ている欄を直してください。</p>`;
+  $("total").textContent = "−"; tb.innerHTML = ""; $("jump").hidden = true; $("live").textContent = "入力に読めない値があります";
+  return;
+ }
+ const total = Object.values(spending).reduce((a, b) => a + b, 0);
+ $("total").textContent = yen(total);
+ save(spending);
+ const res = C.compute(spending, D.categories);
+ if (!res) {
+  $("result").innerHTML = `<p class="empty">支出を1つ以上入れると、結果が出ます。</p>`; $("live").textContent = ""; $("jump").hidden = true;
+  tb.innerHTML = D.categories.map((c) => `<tr><td>${esc(c.name)}</td><td class="num">${pct(c.yoy)}</td><td class="num">−</td><td class="num">−</td></tr>`).join("");
+  return;
+ }
+ const cmp = C.compare(res.rate, NAT.yoy);
+ const top = C.topContributors(res, 3);
+ const maxC = top.length ? top[0].contribution : 1;
+ $("result").innerHTML = `
+  <p style="margin:0">あなたの物価上昇率(前年同月比)</p>
+  <div class="big num"><b>${f1(cmp.mine)}</b><span>%</span></div>
+  <p class="verdict">${esc(verdictText(cmp))}</p>
+  <p class="note">全国平均は「${esc(NAT.name)}」の${f1(NAT.yoy)}%(${esc(D.month)}、総務省)</p>
+  ${scaleHtml(cmp.mine)}
+  <h3>あなたの上昇率を押し上げた費目</h3>
+  ${top.length ? `<ol class="top">${top.map((c, i) => `<li><span class="rk">${i + 1}</span><span><b>${esc(c.name)}</b> <span class="note">値上がり${pct(c.yoy)}・支出の${c.share < 0.01 ? "1%未満" : (c.share * 100).toFixed(0) + "%"}</span><div class="w" style="width:${Math.max(4, (c.contribution / maxC) * 100)}%"></div></span><span class="num">${pt2(c.contribution)}</span></li>`).join("")}</ol>` : `<p class="note">${esc(noTopText(res))}</p>`}
+  <p class="note" style="margin-top:14px">出典:総務省「消費者物価指数」2025年基準 ${esc(D.month)}分、ひな形は総務省「家計調査」2025年平均。詳しくは下の「出典」へ。</p>
+  ${spending.housing > 0 ? `<p class="note">住居は家賃と修理代をまとめた値上がり率(${pct(D.categories.find((c) => c.id === "housing").yoy)})で計算しています。家賃だけなら${pct(D.rentYoy)}なので、賃貸の人は実際より${D.categories.find((c) => c.id === "housing").yoy > D.rentYoy ? "高め" : "低め"}に出ます。家賃の割合が大きいほど差も大きくなり、1ポイント近くになることもあります。</p>` : ""}
+  <h3>結果カード</h3>
+  <p class="note">SNSに載せられる画像です。金額は載りません。</p>
+  <img class="card-img" id="card" alt="">
+  <div class="btns"><button type="button" class="btn main" id="dl" hidden>画像を保存</button><button type="button" class="btn" id="share" hidden>共有する</button></div>
+  <p class="status" id="st" role="status"></p>`;
+ tb.innerHTML = res.contributions.map((c) => `<tr><td>${esc(c.name)}</td><td class="num">${pct(c.yoy)}</td><td class="num">${(c.share * 100).toFixed(1)}%</td><td class="num">${pt2(c.contribution).replace("ポイント", "")}</td></tr>`).join("") +
+  `<tr><td><b>合計</b></td><td></td><td class="num">100%</td><td class="num"><b>${res.rate.toFixed(2)}</b></td></tr>`;
+ $("jump").textContent = `あなたの物価上昇率 ${f1(cmp.mine)}%(結果を見る)`; $("jump").hidden = false;
+ $("live").textContent = `あなたの物価上昇率は${f1(cmp.mine)}%。${verdictText(cmp)}。`;
+ drawCard(cmp, top, res);
+ wireSave();
+}
+
+function drawCard(cmp, top, res) {
+ const W = 1200, H = 630, cv = document.createElement("canvas");
+ cv.width = W; cv.height = H;
+ const g = cv.getContext("2d");
+ const F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif';
+ g.fillStyle = "#e9eaec"; g.fillRect(0, 0, W, H);
+ g.fillStyle = "#ff4f00"; g.fillRect(0, 0, W, 14);
+ g.fillStyle = "#111214"; g.font = `700 34px ${F}`; g.fillText("わたしの物価上昇率", 64, 84);
+ g.fillStyle = "#555a61"; g.font = `400 26px ${F}`; g.fillText(`${D.month}・前年同月比`, 64, 124);
+ g.fillStyle = "#c43c00"; g.font = `800 150px ${F}`;
+ const big = f1(cmp.mine); g.fillText(big, 58, 290);
+ const bw = g.measureText(big).width;
+ g.font = `700 60px ${F}`; g.fillText("%", 58 + bw + 8, 290);
+ g.fillStyle = "#111214"; g.font = `700 38px ${F}`; g.fillText(verdictText(cmp), 64, 352);
+ g.fillStyle = "#555a61"; g.font = `400 24px ${F}`; g.fillText(`全国平均(持家の帰属家賃を除く総合):${f1(NAT.yoy)}%`, 64, 392);
+ // 目盛り
+ const lo = -4, hi = 10, x0 = 64, x1 = 1136, y = 480, X = (v) => x0 + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (x1 - x0);
+ g.fillStyle = "#c9ccd1"; g.fillRect(x0, y - 3, x1 - x0, 6);
+ g.fillStyle = "#555a61"; g.font = `400 20px ${F}`; g.textAlign = "center";
+ for (let v = lo; v <= hi; v += 2) { g.fillRect(X(v) - 1, y - 10, 2, 20); g.fillText(f1v(v) + "%", X(v), y + 40); }
+ g.fillStyle = "#111214"; g.fillRect(X(NAT.yoy) - 2, y, 4, 52); g.font = `700 20px ${F}`; g.fillText(`全国 ${f1(NAT.yoy)}%`, X(NAT.yoy), y + 74);
+ g.fillStyle = "#ff4f00"; g.beginPath(); g.moveTo(X(cmp.mine), y - 4); g.lineTo(X(cmp.mine) - 14, y - 30); g.lineTo(X(cmp.mine) + 14, y - 30); g.closePath(); g.fill();
+ g.fillStyle = "#c43c00"; g.font = `800 22px ${F}`; g.fillText("わたし", X(cmp.mine), y - 40);
+ g.textAlign = "left";
+ // 押し上げ上位
+ g.fillStyle = "#111214"; g.font = `700 26px ${F}`; g.fillText("押し上げた費目", 720, 84);
+ g.font = `400 28px ${F}`;
+ if (!top.length) { g.font = `500 28px ${F}`; g.fillText(res.contributions.some((c) => c.contribution > 0) ? "目立ったものはなし" : "なし(値下がりか横ばい)", 720, 140); }
+ top.forEach((c, i) => {
+  g.fillStyle = "#c43c00"; g.font = `800 30px ${F}`; g.fillText(String(i + 1), 720, 140 + i * 56);
+  g.fillStyle = "#111214"; g.font = `500 30px ${F}`; g.fillText(c.name, 760, 140 + i * 56); const nw = g.measureText(c.name).width; g.fillStyle = "#555a61"; g.font = `400 24px ${F}`; g.fillText(`値上がり${pct(c.yoy)}`, 760 + nw + 16, 140 + i * 56);
+ });
+ g.fillStyle = "#555a61"; g.font = `400 19px ${F}`;
+ g.fillText("総務省「消費者物価指数」を加工して計算した目安です。総務省が作成したものではなく、家計や投資の助言でもありません。", 64, 590);
+ g.fillText("https://ennoko.github.io/watashi-cpi/", 64, 616);
+ cv.toBlob((b) => {
+  if (!b) return;
+  if (cardUrl) URL.revokeObjectURL(cardUrl);
+  cardUrl = URL.createObjectURL(b);
+  const img = $("card"); if (!img) return;
+  img.src = cardUrl; img.dataset.ready = "1"; window.__cardBlob = b;
+  img.alt = `結果カード:わたしの物価上昇率 ${f1(cmp.mine)}%、${verdictText(cmp)}。押し上げた費目 ${top.map((c) => c.name).join("、") || "なし"}`;
+ }, "image/png");
+}
+
+// 保存と共有:Claudeの画面では downloads 機能、ふつうのブラウザではダウンロードと共有メニュー
+let dlApi; // undefined=未確認, null=使えない
+const fname = () => `わたしの物価上昇率_${D.month}.png`;
+function wireSave() {
+ const dl = $("dl"), sh = $("share"), st = $("st");
+ if (!dl) return;
+ const inClaude = !!(window.claude && window.claude.use);
+ if (inClaude) {
+  if (dlApi === undefined) {
+   window.claude.use("downloads").then((ns) => { dlApi = ns; wireSave(); }, () => { dlApi = null; wireSave(); });
+   st.textContent = "画像は長押し(右クリック)でも保存できます。";
+   return;
+  }
+  if (dlApi) dl.hidden = false; else st.textContent = "この画面では保存ボタンが使えません。画像を長押し(右クリック)して保存してください。";
+ } else {
+  dl.hidden = false;
+  try {
+   const probe = new File([new Blob(["x"])], "a.png", { type: "image/png" });
+   if (navigator.canShare && navigator.canShare({ files: [probe] })) sh.hidden = false;
+  } catch (e) {}
+ }
+ dl.onclick = async () => {
+  const b = window.__cardBlob; if (!b) return;
+  if (dlApi) {
+   try { await dlApi.save({ filename: fname(), data: b }); st.textContent = "保存しました。"; }
+   catch (e) { st.textContent = e && e.code === "declined" ? "保存を取りやめました。" : "保存できませんでした。画像を長押し(右クリック)して保存してください。"; }
+   return;
+  }
+  const a = document.createElement("a"); a.href = cardUrl; a.download = fname(); document.body.appendChild(a); a.click(); a.remove();
+  st.textContent = "保存を始めました。保存されない場合は、画像を長押し(右クリック)して保存してください。";
+ };
+ sh.onclick = async () => {
+  const b = window.__cardBlob; if (!b) return;
+  try { await navigator.share({ files: [new File([b], fname(), { type: "image/png" })], text: "わたしの物価上昇率を計算しました" }); }
+  catch (e) { if (!e || e.name !== "AbortError") st.textContent = "共有できませんでした。画像を保存してから投稿してください。"; }
+ };
+}
+
+$("tpl").addEventListener("click", (e) => { const b = e.target.closest("button[data-t]"); if (b) setTemplate(b.dataset.t); });
+$("rows").addEventListener("input", () => { current = null; update(); });
+$("rows").addEventListener("change", (e) => {
+ const el = e.target; const v = C.parseYen(el.value);
+ if (v !== null && el.value.trim() !== "") el.value = v.toLocaleString("ja-JP");
+});
+$("clear").addEventListener("click", () => {
+ D.categories.forEach((c) => { $("in-" + c.id).value = "0"; });
+ current = null;
+ update();
+ try { localStorage.removeItem(KEY); } catch (e) {}
+});
+
+// 起動:前回の入力があれば戻す。なければ全国平均のひな形
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+if (saved && saved.v && typeof saved.v === "object") {
+ D.categories.forEach((c) => { const v = Number(saved.v[c.id]); $("in-" + c.id).value = (isFinite(v) && v >= 0 ? v : 0).toLocaleString("ja-JP"); });
+ current = D.templates.some((t) => t.id === saved.t) ? saved.t : null;
+ update();
+} else setTemplate("avg");
+}
+</script>
+</body>
+</html>
