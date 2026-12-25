@@ -2,7 +2,8 @@
 
 1か月の支出を入れると、自分の家計にとっての物価上昇率を計算し、全国平均と比べられる無料のWebツールです。
 
-公開ページ:https://ennoko.github.io/watashi-cpi/
+- 計算ツール:https://ennoko.github.io/watashi-cpi/
+- 世帯別の物価上昇率:https://ennoko.github.io/watashi-cpi/setai/
 
 - 計算はすべてブラウザの中で行い、入力した金額はどこにも送りません。
 - 結果は目安です。家計や投資の助言ではありません。

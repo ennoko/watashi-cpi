@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>わたしの物価上昇率</title>
-<meta name="description" content="1か月の支出を入れると、自分の家計にとっての物価上昇率を計算し、全国平均と比べられる無料のツールです。計算はブラウザの中だけで行います。">
+<title>わたしの物価上昇率|自分の家計のインフレ率を計算して全国平均と比べる</title>
+<meta name="description" content="1か月の支出を入れると、自分の家計にとっての物価上昇率(インフレ率)を計算し、全国平均と比べられる無料のツールです。総務省の消費者物価指数2026年11月分に対応。登録なし、入力した金額は送信しません。">
+<link rel="canonical" href="https://ennoko.github.io/watashi-cpi/">
 <meta property="og:title" content="わたしの物価上昇率">
 <meta property="og:description" content="1か月の支出を入れると、自分の家計の物価上昇率を全国平均と比べられます。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ennoko.github.io/watashi-cpi/">
+<meta property="og:site_name" content="わたしの物価上昇率">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://ennoko.github.io/watashi-cpi/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="わたしの物価上昇率。ニュースの物価は全国平均。あなたの家計は?">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"わたしの物価上昇率","url":"https://ennoko.github.io/watashi-cpi/","inLanguage":"ja","applicationCategory":"FinanceApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"1か月の支出から、自分の家計の物価上昇率を計算して全国平均と比べる無料のツール"}</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef1);--sub:light-dark(#555a61,#a5abb3);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--accink:light-dark(#c43c00,#ff7a3d);--nat:light-dark(#111214,#eceef1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -74,7 +83,10 @@ th:first-child,td:first-child{text-align:left}
 pre{background:var(--bg);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
 .foot{border-top:1px solid var(--line)}
 .foot a{color:var(--ink)}
-.jump{margin:4px 0 0}.jump a{font-weight:700;color:var(--accink)}@media(min-width:900px){.jump{display:none}}
+.jump{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;max-width:none;background:var(--ink);padding:0 max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}.jump[hidden]{display:none}.jump a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;color:var(--card);text-decoration:none;font-weight:700}.jump a span:last-child{text-decoration:underline;white-space:nowrap}
+@media(min-width:900px){.jump{display:none}}@media(max-width:899px){html{scroll-padding-bottom:72px}.foot{padding-bottom:88px}}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.more{font-weight:700}.more a{color:var(--accink)}
 .status{font-size:14px;color:var(--sub);min-height:1.5em;margin:6px 0 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
@@ -83,7 +95,7 @@ pre{background:var(--bg);border-radius:8px;padding:12px;overflow-x:auto;font-siz
 <header class="band">
  <div class="wrap">
   <h1>わたしの物価上昇率</h1>
-  <p class="lead">1か月の支出を10の費目に分けて入れると、あなたの家計にとっての物価上昇率を計算し、全国平均と比べます。<span id="asof"></span></p>
+  <p class="lead">ニュースの物価上昇率は全国の平均です。1か月の支出をだいたいで入れると、あなたの家計ではどれだけ上がったかを計算し、全国平均と比べます。登録はいりません。<span id="asof"></span></p>
  </div>
 </header>
 
@@ -96,10 +108,9 @@ pre{background:var(--bg);border-radius:8px;padding:12px;overflow-x:auto;font-siz
     <div class="chips" id="tpl"></div>
     <p class="note" id="tpl-note" style="margin-top:8px"></p>
    </fieldset>
-   <p class="note">だいたいで大丈夫です。税金・社会保険料・住宅ローンの返済・貯金・仕送り・交際費(お祝いや贈り物)・使いみちの決まっていないこづかいは入れません。持ち家の人は、住居に修理代などだけを入れます。</p>
+   <p class="note">だいたいで大丈夫です。税金・社会保険料・住宅ローンの返済・貯金・仕送り・交際費(お祝いや贈り物)・使いみちの決まっていないこづかいは入れません。持ち家の人は、家賃を0にします。</p>
    <ul class="rows" id="rows"></ul>
    <div class="total"><span>合計</span><span class="num" id="total"></span></div>
-   <p class="jump"><a href="#out-h" id="jump" hidden></a></p>
    <div class="btns">
     <button type="button" class="btn" id="clear">すべて0にする</button>
    </div>
@@ -113,6 +124,8 @@ pre{background:var(--bg);border-radius:8px;padding:12px;overflow-x:auto;font-siz
   </section>
  </div>
 </main>
+
+<p class="jump" id="jump" hidden><a href="#out-h"><span id="jump-t"></span><span>結果を見る</span></a></p>
 
 <section class="band" id="offers" aria-labelledby="offers-h" hidden>
  <div class="wrap panel"><h2 id="offers-h">広告:節約に役立つサービス</h2><ul id="offers-list"></ul></div>
@@ -135,9 +148,8 @@ pre{background:var(--bg);border-radius:8px;padding:12px;overflow-x:auto;font-siz
 押し上げ幅(i) = s'(i) × 費目iの前年同月比</pre>
    <p>前年同月の指数の水準で割合を補正するのは、総務省が寄与度を計算するときと同じ考え方です。この方法で全国平均の割合を入れると、公表された全国の上昇率を0.1ポイント以内で再現できることを確かめています。</p>
    <p>入れた金額の割合は、基準となる時点の支出の割合とみなして計算します。今の値段で入れた場合との違いは、平均的な家計では0.1ポイント未満です。教育など値動きが大きく違う費目の支出が多い場合は、もう少しずれることがあります。</p>
-   <p>住居は「持家の帰属家賃を除く住居」の値上がり率を使います。この率は家賃と修理代をまとめたもので、家賃だけなら<span id="rent-yoy"></span>です。比べる全国平均も「持家の帰属家賃を除く総合」です(参考:総合は<span id="all-yoy"></span>)。</p>
-   <p>10費目にまとめて計算するため、世帯によっては0.3ポイントほどずれることがあります。そのため、全国平均との差が0.3ポイント未満のときは「ほぼ同じ」と表示します。</p>
-   <p>賃貸の人と、住居に修理代だけを入れる持ち家の人では、実際の値上がりが違います。このツールは両方をまとめた率を使うため、支出の3〜4割が家賃の世帯では、1ポイント近くずれることがあります。</p>
+   <p>費目は国の10大費目をもとにし、住居だけは「家賃・地代」と「家の修理・維持」に分けています。値上がり率が大きく違うためです。比べる全国平均は「持家の帰属家賃を除く総合」です(参考:総合は<span id="all-yoy"></span>)。持家の帰属家賃とは、持ち家に住む人が家賃を払っていると仮定した金額で、実際には払わないため除いています。</p>
+   <p>費目を大きくまとめて計算するため、世帯によっては0.3ポイントほどずれることがあります。そのため、全国平均との差が0.3ポイント未満のときは「ほぼ同じ」と表示します。</p>
   </details>
   <details open>
    <summary>出典</summary>
@@ -156,7 +168,7 @@ pre{background:var(--bg);border-radius:8px;padding:12px;overflow-x:auto;font-siz
  </div>
 </section>
 
-<script id="data" type="application/json">{"month": "2026年11月", "prevYearMonth": "2025年11月", "published": "2026年12月18日", "baseYear": "2025年基準", "national": {"exImputedRent": {"name": "持家の帰属家賃を除く総合", "yoy": 2.9}, "all": {"name": "総合", "yoy": 2.5}}, "categories": [{"id": "food", "name": "食料", "code": "0002", "weight": 2754, "index": 103.9, "indexPrevYear": 101.9, "yoy": 1.9}, {"id": "housing", "name": "住居", "code": "0164", "weight": 548, "index": 104.0, "indexPrevYear": 100.9, "yoy": 3.1}, {"id": "utilities", "name": "光熱・水道", "code": "0054", "weight": 698, "index": 109.9, "indexPrevYear": 101.0, "yoy": 8.9}, {"id": "furniture", "name": "家具・家事用品", "code": "0060", "weight": 372, "index": 107.2, "indexPrevYear": 100.9, "yoy": 6.3}, {"id": "clothing", "name": "被服及び履物", "code": "0082", "weight": 299, "index": 102.8, "indexPrevYear": 101.7, "yoy": 1.0}, {"id": "medical", "name": "保健医療", "code": "0107", "weight": 466, "index": 103.6, "indexPrevYear": 100.7, "yoy": 2.8}, {"id": "transport", "name": "交通・通信", "code": "0111", "weight": 1444, "index": 104.1, "indexPrevYear": 101.2, "yoy": 2.8}, {"id": "education", "name": "教育", "code": "0118", "weight": 311, "index": 95.5, "indexPrevYear": 99.2, "yoy": -3.8}, {"id": "culture", "name": "教養娯楽", "code": "0122", "weight": 906, "index": 104.9, "indexPrevYear": 100.9, "yoy": 4.0}, {"id": "misc", "name": "諸雑費", "code": "0145", "weight": 570, "index": 101.6, "indexPrevYear": 100.1, "yoy": 1.4}], "rentYoy": 0.8, "templates": [{"id": "avg", "label": "全国平均の家計(二人以上の世帯)", "source": "家計調査 2025年平均 平均", "values": {"food": 89800, "housing": 18700, "utilities": 24500, "furniture": 12900, "clothing": 9700, "medical": 15800, "transport": 45600, "education": 11900, "culture": 30800, "misc": 26400}}, {"id": "solo_young", "label": "一人暮らし・34歳以下", "source": "家計調査 2025年平均 単身世帯34歳以下", "values": {"food": 42000, "housing": 35100, "utilities": 8300, "furniture": 5900, "clothing": 6000, "medical": 6700, "transport": 20600, "education": 200, "culture": 24200, "misc": 14500}}, {"id": "family", "label": "子育て世代・世帯主35〜44歳(二人以上の世帯)", "source": "家計調査 2025年平均 (再掲)35～44歳", "values": {"food": 95200, "housing": 18900, "utilities": 22500, "furniture": 14400, "clothing": 13100, "medical": 14100, "transport": 49100, "education": 16600, "culture": 37300, "misc": 28000}}, {"id": "senior", "label": "高齢の世帯(世帯主65歳以上の二人以上の世帯)", "source": "家計調査 2025年平均 (再掲)65歳～", "values": {"food": 84800, "housing": 16800, "utilities": 25100, "furniture": 11600, "clothing": 6400, "medical": 17600, "transport": 34300, "education": 700, "culture": 26900, "misc": 23700}}, {"id": "solo_senior", "label": "一人暮らし・65歳以上", "source": "家計調査 2025年平均 単身世帯65歳以上", "values": {"food": 43900, "housing": 12300, "utilities": 15500, "furniture": 6100, "clothing": 3300, "medical": 9700, "transport": 15700, "education": 0, "culture": 16600, "misc": 14500}}], "offers": []}</script>
+<script id="data" type="application/json">{"month":"2026年11月","prevYearMonth":"2025年11月","published":"2026年12月18日","baseYear":"2025年基準","national":{"exImputedRent":{"name":"持家の帰属家賃を除く総合","yoy":2.9},"all":{"name":"総合","yoy":2.5}},"categories":[{"id":"food","name":"食料","code":"0002","weight":2754,"index":103.9,"indexPrevYear":101.9,"yoy":1.9},{"id":"rent","name":"家賃・地代","code":"0165","weight":227,"index":101,"indexPrevYear":100.2,"yoy":0.8},{"id":"repair","name":"家の修理・維持","code":"0051","weight":321,"index":106,"indexPrevYear":101.3,"yoy":4.7},{"id":"utilities","name":"光熱・水道","code":"0054","weight":698,"index":109.9,"indexPrevYear":101,"yoy":8.9},{"id":"furniture","name":"家具・家事用品","code":"0060","weight":372,"index":107.2,"indexPrevYear":100.9,"yoy":6.3},{"id":"clothing","name":"被服及び履物","code":"0082","weight":299,"index":102.8,"indexPrevYear":101.7,"yoy":1},{"id":"medical","name":"保健医療","code":"0107","weight":466,"index":103.6,"indexPrevYear":100.7,"yoy":2.8},{"id":"transport","name":"交通・通信","code":"0111","weight":1444,"index":104.1,"indexPrevYear":101.2,"yoy":2.8},{"id":"education","name":"教育","code":"0118","weight":311,"index":95.5,"indexPrevYear":99.2,"yoy":-3.8},{"id":"culture","name":"教養娯楽","code":"0122","weight":906,"index":104.9,"indexPrevYear":100.9,"yoy":4},{"id":"misc","name":"諸雑費","code":"0145","weight":570,"index":101.6,"indexPrevYear":100.1,"yoy":1.4}],"templates":[{"id":"avg","label":"全国平均の家計(二人以上の世帯)","source":"家計調査 2025年平均 平均","values":{"food":89800,"rent":8100,"repair":10600,"utilities":24500,"furniture":12900,"clothing":9700,"medical":15800,"transport":45600,"education":11900,"culture":30800,"misc":26400}},{"id":"solo_young","label":"一人暮らし・34歳以下","source":"家計調査 2025年平均 単身世帯34歳以下","values":{"food":42000,"rent":34700,"repair":300,"utilities":8300,"furniture":5900,"clothing":6000,"medical":6700,"transport":20600,"education":200,"culture":24200,"misc":14500}},{"id":"family","label":"子育て世代・世帯主35〜44歳(二人以上の世帯)","source":"家計調査 2025年平均 (再掲)35～44歳","values":{"food":95200,"rent":15600,"repair":3300,"utilities":22500,"furniture":14400,"clothing":13100,"medical":14100,"transport":49100,"education":16600,"culture":37300,"misc":28000}},{"id":"senior","label":"高齢の世帯(世帯主65歳以上の二人以上の世帯)","source":"家計調査 2025年平均 (再掲)65歳～","values":{"food":84800,"rent":3100,"repair":13800,"utilities":25100,"furniture":11600,"clothing":6400,"medical":17600,"transport":34300,"education":700,"culture":26900,"misc":23700}},{"id":"solo_senior","label":"一人暮らし・65歳以上","source":"家計調査 2025年平均 単身世帯65歳以上","values":{"food":43900,"rent":6100,"repair":6300,"utilities":15500,"furniture":6100,"clothing":3300,"medical":9700,"transport":15700,"education":0,"culture":16600,"misc":14500}}],"offers":[]}</script>
 <script>/* わたしの物価上昇率:計算の本体(ブラウザ内だけで動く。通信はしない)
  *
  * 方法(総務省の寄与度と同じ考え方):
@@ -178,11 +190,12 @@ pre{background:var(--bg);border-radius:8px;padding:12px;overflow-x:auto;font-siz
     if (text === null || text === undefined) return 0;
     var s = String(text)
       .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); })
-      .replace(/[,，、\s円]/g, "")
+      .replace(/[,，、\s円¥￥]/g, "")
       .replace(/．/g, ".");
     if (s === "") return 0;
-    if (!/^\d+(\.\d+)?$/.test(s)) return null;
-    var v = Number(s);
+    var m = /^(\d+(?:\.\d+)?)(万?)$/.exec(s); // 「5万」「5.5万」も受けつける
+    if (!m) return null;
+    var v = Number(m[1]) * (m[2] ? 10000 : 1);
     if (!isFinite(v) || v < 0 || v > MAX_YEN) return null;
     return Math.round(v); // 円未満は四捨五入
   }
@@ -251,7 +264,8 @@ const NAT = D.national.exImputedRent;
 const KEY = "watashi-cpi-v1";
 const HINTS = {
  food: "食材、外食、飲み物、お酒",
- housing: "家賃、地代、家の修理(住宅ローンは除く)",
+ rent: "賃貸の家賃、借地の地代(住宅ローンは除く)",
+ repair: "家の修理、住宅設備、火災保険",
  utilities: "電気、ガス、灯油、水道",
  furniture: "家電、家具、日用品、家事代行",
  clothing: "服、靴、クリーニング",
@@ -272,6 +286,11 @@ const pt2 = (v) => (Math.abs(v) < 0.005 ? "" : v > 0 ? "+" : "−") + Math.abs(v
 
 let current = null; // 選んだひな形id(手で直したら null)
 let cardUrl = null;
+let keep = true; // false の間は端末に残さない(リンクのひな形を見ているだけのとき、前回の入力を消さないため)
+let hasResult = false, resultSeen = false;
+// スマホでは、結果が画面に出ていない間だけ下に結果の帯を出す
+function showJump() { $("jump").hidden = !hasResult || resultSeen; }
+if ("IntersectionObserver" in window) new IntersectionObserver((es) => { resultSeen = es[es.length - 1].isIntersecting; showJump(); }, { rootMargin: "0px 0px -120px 0px" }).observe($("result"));
 
 // 紹介(広告)の枠。data.json の offers が空の間は表示しない
 const OFFERS = (D.offers || []).filter((o) => /^https:\/\//.test(o.url));
@@ -282,7 +301,6 @@ if (OFFERS.length) {
 
 $("asof").textContent = `データは${D.month}分(${D.published}公表)。`;
 $("out-month").textContent = `${D.month}分`;
-$("rent-yoy").textContent = pct(D.rentYoy);
 $("all-yoy").textContent = pct(D.national.all.yoy);
 $("src-cpi").textContent = `${D.month}分(${D.published}公表)`;
 
@@ -314,13 +332,14 @@ function read() {
   const v = C.parseYen(el.value);
   if (v === null) {
    ok = false; el.setAttribute("aria-invalid", "true"); er.hidden = false;
-   er.textContent = "0以上の数字で入れてください(上限1億円)";
+   er.textContent = "「50000」のような数字で、1億円以下で入れてください";
   } else { el.removeAttribute("aria-invalid"); er.hidden = true; spending[c.id] = v; }
  });
  return ok ? spending : null;
 }
 
 function save(spending) {
+ if (!keep) return;
  try { localStorage.setItem(KEY, JSON.stringify({ t: current, v: spending })); } catch (e) {}
 }
 
@@ -355,8 +374,8 @@ function update() {
  const spending = read();
  const tb = document.querySelector("#detail tbody");
  if (!spending) {
-  $("result").innerHTML = `<p class="empty">入力に読めない値があります。下に説明が出ている欄を直してください。</p>`;
-  $("total").textContent = "−"; tb.innerHTML = ""; $("jump").hidden = true; $("live").textContent = "入力に読めない値があります";
+  $("result").innerHTML = `<p class="empty">入力に読めない値があります。入力欄の下に出ている説明を見て直してください。</p>`;
+  $("total").textContent = "−"; tb.innerHTML = ""; hasResult = false; showJump(); $("live").textContent = "入力に読めない値があります";
   return;
  }
  const total = Object.values(spending).reduce((a, b) => a + b, 0);
@@ -364,7 +383,7 @@ function update() {
  save(spending);
  const res = C.compute(spending, D.categories);
  if (!res) {
-  $("result").innerHTML = `<p class="empty">支出を1つ以上入れると、結果が出ます。</p>`; $("live").textContent = ""; $("jump").hidden = true;
+  $("result").innerHTML = `<p class="empty">支出を1つ以上入れると、結果が出ます。</p>`; $("live").textContent = ""; hasResult = false; showJump();
   tb.innerHTML = D.categories.map((c) => `<tr><td>${esc(c.name)}</td><td class="num">${pct(c.yoy)}</td><td class="num">−</td><td class="num">−</td></tr>`).join("");
   return;
  }
@@ -380,18 +399,33 @@ function update() {
   <h3>あなたの上昇率を押し上げた費目</h3>
   ${top.length ? `<ol class="top">${top.map((c, i) => `<li><span class="rk">${i + 1}</span><span><b>${esc(c.name)}</b> <span class="note">値上がり${pct(c.yoy)}・支出の${c.share < 0.01 ? "1%未満" : (c.share * 100).toFixed(0) + "%"}</span><div class="w" style="width:${Math.max(4, (c.contribution / maxC) * 100)}%"></div></span><span class="num">${pt2(c.contribution)}</span></li>`).join("")}</ol>` : `<p class="note">${esc(noTopText(res))}</p>`}
   <p class="note" style="margin-top:14px">出典:総務省「消費者物価指数」2025年基準 ${esc(D.month)}分、ひな形は総務省「家計調査」2025年平均。詳しくは下の「出典」へ。</p>
-  ${spending.housing > 0 ? `<p class="note">住居は家賃と修理代をまとめた値上がり率(${pct(D.categories.find((c) => c.id === "housing").yoy)})で計算しています。家賃だけなら${pct(D.rentYoy)}なので、賃貸の人は実際より${D.categories.find((c) => c.id === "housing").yoy > D.rentYoy ? "高め" : "低め"}に出ます。家賃の割合が大きいほど差も大きくなり、1ポイント近くになることもあります。</p>` : ""}
   <h3>結果カード</h3>
   <p class="note">SNSに載せられる画像です。金額は載りません。</p>
   <img class="card-img" id="card" alt="">
-  <div class="btns"><button type="button" class="btn main" id="dl" hidden>画像を保存</button><button type="button" class="btn" id="share" hidden>共有する</button></div>
-  <p class="status" id="st" role="status"></p>`;
+  <div class="btns"><button type="button" class="btn main" id="dl" hidden>画像を保存</button><button type="button" class="btn" id="share" hidden>画像つきで共有</button><a class="btn" id="sx" target="_blank" rel="noopener noreferrer">Xで投稿</a><a class="btn" id="sl" target="_blank" rel="noopener noreferrer">LINEで送る</a><button type="button" class="btn" id="copy">文章をコピー</button></div>
+  <p class="status" id="st" role="status"></p>
+  <p class="note">共有する文章には、上昇率と全国平均との差だけが入ります。ボタンを押すまで、どこにも送りません。</p>
+  <p class="more"><a href="setai/">世帯ごとの物価上昇率を見比べる</a></p>`;
  tb.innerHTML = res.contributions.map((c) => `<tr><td>${esc(c.name)}</td><td class="num">${pct(c.yoy)}</td><td class="num">${(c.share * 100).toFixed(1)}%</td><td class="num">${pt2(c.contribution).replace("ポイント", "")}</td></tr>`).join("") +
   `<tr><td><b>合計</b></td><td></td><td class="num">100%</td><td class="num"><b>${res.rate.toFixed(2)}</b></td></tr>`;
- $("jump").textContent = `あなたの物価上昇率 ${f1(cmp.mine)}%(結果を見る)`; $("jump").hidden = false;
+ $("jump-t").textContent = `あなた ${f1(cmp.mine)}% / 全国 ${f1(NAT.yoy)}%`; hasResult = true; showJump();
  $("live").textContent = `あなたの物価上昇率は${f1(cmp.mine)}%。${verdictText(cmp)}。`;
  drawCard(cmp, top, res);
  wireSave();
+ wireShare(cmp);
+}
+
+const SITE = "https://ennoko.github.io/watashi-cpi/";
+function wireShare(cmp) {
+ const v = cmp.level === "same" ? "全国平均とほぼ同じ" : `全国平均より${Math.abs(cmp.diff).toFixed(1)}ポイント${cmp.level === "higher" ? "高い" : "低い"}`;
+ const text = `わたしの物価上昇率は${f1(cmp.mine)}%。${v}結果でした(全国平均${f1(NAT.yoy)}%、${D.month})。`;
+ shareText = text;
+ $("sx").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SITE)}`;
+ $("sl").href = `https://line.me/R/share?text=${encodeURIComponent(text + "\n" + SITE)}`;
+ $("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(text + "\n" + SITE); $("st").textContent = "文章とURLをコピーしました。"; }
+  catch (e) { $("st").textContent = "コピーできませんでした。XかLINEのボタンを使ってください。"; }
+ };
 }
 
 function drawCard(cmp, top, res) {
@@ -440,6 +474,7 @@ function drawCard(cmp, top, res) {
 }
 
 // 保存と共有:Claudeの画面では downloads 機能、ふつうのブラウザではダウンロードと共有メニュー
+let shareText = "";
 let dlApi; // undefined=未確認, null=使えない
 const fname = () => `わたしの物価上昇率_${D.month}.png`;
 function wireSave() {
@@ -472,20 +507,20 @@ function wireSave() {
  };
  sh.onclick = async () => {
   const b = window.__cardBlob; if (!b) return;
-  try { await navigator.share({ files: [new File([b], fname(), { type: "image/png" })], text: "わたしの物価上昇率を計算しました" }); }
+  try { await navigator.share({ files: [new File([b], fname(), { type: "image/png" })], text: shareText + "\n" + SITE }); }
   catch (e) { if (!e || e.name !== "AbortError") st.textContent = "共有できませんでした。画像を保存してから投稿してください。"; }
  };
 }
 
-$("tpl").addEventListener("click", (e) => { const b = e.target.closest("button[data-t]"); if (b) setTemplate(b.dataset.t); });
-$("rows").addEventListener("input", () => { current = null; update(); });
+$("tpl").addEventListener("click", (e) => { const b = e.target.closest("button[data-t]"); if (b) { keep = true; setTemplate(b.dataset.t); } });
+$("rows").addEventListener("input", () => { keep = true; current = null; update(); });
 $("rows").addEventListener("change", (e) => {
  const el = e.target; const v = C.parseYen(el.value);
  if (v !== null && el.value.trim() !== "") el.value = v.toLocaleString("ja-JP");
 });
 $("clear").addEventListener("click", () => {
  D.categories.forEach((c) => { $("in-" + c.id).value = "0"; });
- current = null;
+ keep = true; current = null;
  update();
  try { localStorage.removeItem(KEY); } catch (e) {}
 });
@@ -493,7 +528,10 @@ $("clear").addEventListener("click", () => {
 // 起動:前回の入力があれば戻す。なければ全国平均のひな形
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-if (saved && saved.v && typeof saved.v === "object") {
+if (saved && saved.v && "housing" in saved.v) saved = null; // 住居を2つに分ける前の保存は使わない
+const linked = new URLSearchParams(location.search).get("t");
+if (D.templates.some((t) => t.id === linked)) { keep = !saved; setTemplate(linked); }
+else if (saved && saved.v && typeof saved.v === "object") {
  D.categories.forEach((c) => { const v = Number(saved.v[c.id]); $("in-" + c.id).value = (isFinite(v) && v >= 0 ? v : 0).toLocaleString("ja-JP"); });
  current = D.templates.some((t) => t.id === saved.t) ? saved.t : null;
  update();
