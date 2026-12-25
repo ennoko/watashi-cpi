@@ -164,6 +164,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
    <p>結果は公表された統計から計算した目安です。家計や投資についての助言ではありません。</p>
    <p>入力した金額はあなたのブラウザの中だけで計算し、サーバーなど外部には送りません。結果カードにも金額は載りません。</p>
    <p>このページはGitHub Pagesで公開しています。ページを開くと、GitHubがIPアドレスなどの接続の記録を残すことがあります。入力した金額は含まれません。</p>
+   <p>開かれた回数を知るため、Cookieを使わない計測サービスGoatCounterに、開いたページとどのサイトから来たかを送ります。GoatCounterは、ブラウザの種類、IPアドレスから分かるおおよその国や地域なども受け取ります。入力した金額や計算結果は送りません。</p>
   </details>
  </div>
 </section>
@@ -404,7 +405,7 @@ function update() {
   <img class="card-img" id="card" alt="">
   <div class="btns"><button type="button" class="btn main" id="dl" hidden>画像を保存</button><button type="button" class="btn" id="share" hidden>画像つきで共有</button><a class="btn" id="sx" target="_blank" rel="noopener noreferrer">Xで投稿</a><a class="btn" id="sl" target="_blank" rel="noopener noreferrer">LINEで送る</a><button type="button" class="btn" id="copy">文章をコピー</button></div>
   <p class="status" id="st" role="status"></p>
-  <p class="note">共有する文章には、上昇率と全国平均との差だけが入ります。ボタンを押すまで、どこにも送りません。</p>
+  <p class="note">共有する文章には、上昇率と全国平均との差だけが入ります。ボタンを押すまで送りません。</p>
   <p class="more"><a href="setai/">世帯ごとの物価上昇率を見比べる</a></p>`;
  tb.innerHTML = res.contributions.map((c) => `<tr><td>${esc(c.name)}</td><td class="num">${pct(c.yoy)}</td><td class="num">${(c.share * 100).toFixed(1)}%</td><td class="num">${pt2(c.contribution).replace("ポイント", "")}</td></tr>`).join("") +
   `<tr><td><b>合計</b></td><td></td><td class="num">100%</td><td class="num"><b>${res.rate.toFixed(2)}</b></td></tr>`;
@@ -537,6 +538,18 @@ else if (saved && saved.v && typeof saved.v === "object") {
  update();
 } else setTemplate("avg");
 }
+</script>
+<script>// 開いた回数の計測(GoatCounter)。
+// 外部のプログラムは読み込まず、画像の要求を1回送るだけ。送るのはページの場所・題名・来た元のサイトと、キャッシュよけの乱数だけ。入力した金額や結果は送らない
+(function () {
+  if (location.hostname !== "ennoko.github.io") return; // 手元の確認やテストでは数えない
+  var ref = "";
+  try { var u = new URL(document.referrer); if (/^https?:$/.test(u.protocol) && u.hostname !== location.hostname) ref = u.origin; } catch (e) {}
+  var img = new Image();
+  img.referrerPolicy = "no-referrer";
+  img.src = "https://genba-kotoba.goatcounter.com/count?p=" + encodeURIComponent(location.pathname.replace(/index\.html$/, "")) +
+    "&t=" + encodeURIComponent(document.title) + "&r=" + encodeURIComponent(ref) + "&rnd=" + Math.random().toString(36).slice(2);
+})();
 </script>
 </body>
 </html>

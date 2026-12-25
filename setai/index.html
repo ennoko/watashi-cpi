@@ -86,6 +86,19 @@ tr:last-child td{border-bottom:0}
 <li>総務省統計局「<a href="https://www.stat.go.jp/data/kakei/">家計調査</a>」2025年平均 家計収支編 第3-2表(二人以上の世帯)、単身世帯 第2表</li>
 </ul>
 <p class="note">上記の統計を加工して作成したもので、総務省が作成したものではありません。結果は目安です。家計や投資についての助言ではありません。</p>
+<p class="note">開かれた回数を知るため、Cookieを使わない計測サービスGoatCounterに、開いたページとどのサイトから来たかを送ります。GoatCounterは、ブラウザの種類、IPアドレスから分かるおおよその国や地域なども受け取ります。計算ツールに入力した金額や計算結果は送りません。</p>
 </main>
+<script>// 開いた回数の計測(GoatCounter)。
+// 外部のプログラムは読み込まず、画像の要求を1回送るだけ。送るのはページの場所・題名・来た元のサイトと、キャッシュよけの乱数だけ。入力した金額や結果は送らない
+(function () {
+  if (location.hostname !== "ennoko.github.io") return; // 手元の確認やテストでは数えない
+  var ref = "";
+  try { var u = new URL(document.referrer); if (/^https?:$/.test(u.protocol) && u.hostname !== location.hostname) ref = u.origin; } catch (e) {}
+  var img = new Image();
+  img.referrerPolicy = "no-referrer";
+  img.src = "https://genba-kotoba.goatcounter.com/count?p=" + encodeURIComponent(location.pathname.replace(/index\.html$/, "")) +
+    "&t=" + encodeURIComponent(document.title) + "&r=" + encodeURIComponent(ref) + "&rnd=" + Math.random().toString(36).slice(2);
+})();
+</script>
 </body>
 </html>
